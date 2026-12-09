@@ -24,12 +24,24 @@ export default function App() {
   const open = (id) => { setStudentId(id); setTab('students'); };
   const go = (t) => { setTab(t); setStudentId(null); };
 
+const handleBranchSelect = (val) => {
+    if (!val) {
+      go('setup');
+      return;
+    }
+    setBranchId(val);
+  };
+
   return (
     <div className="app">
       <header>
         <h1>Student Fee and Due Ledger</h1>
         <label className="branch">Branch:&nbsp;
-          <select value={branchId} onChange={(e) => setBranchId(e.target.value)}>
+          <select
+            value={branchId}
+            onChange={(e) => handleBranchSelect(e.target.value)}
+            onClick={() => { if (list.length === 0) go('setup'); }}
+          >
             {list.length === 0 && <option value="">—add branch —</option>}
             {list.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
