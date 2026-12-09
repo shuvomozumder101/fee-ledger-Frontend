@@ -26,11 +26,31 @@ export default function Setup({ branches, reloadBranches }) {
   );
 }
 
+function autoCode(name) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '';
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return words[0].slice(0, 2).toUpperCase();
+}
+
 function BranchForm({ branches, reload }) {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
+  const [manualCode, setManualCode] = useState(false);
   const [msg, setMsg] = useState(null);
   const [run, loading] = useGuard();
+
+  const onNameChange = (val) => {
+    setName(val);
+    if (!manualCode) setCode(autoCode(val));
+  };
+
+  const onCodeChange = (val) => {
+    const clean = val.toUpperCase();
+    setCode(clean);
+    setManualCode(clean.length > 0);
+  };
+
   const submit = (e) => {
     e.preventDefault();
     run(async () => {
@@ -38,19 +58,21 @@ function BranchForm({ branches, reload }) {
         await api('/branches', { method: 'POST', body: { name, code: code.trim() || null } });
         setName('');
         setCode('');
+        setManualCode(false);
         setMsg({ type: 'success', text: 'Branch created.' });
         reload();
       } catch (err) { setMsg({ type: 'error', text: err.message }); }
     });
   };
+
   return (
     <section className="card">
       <h2>Create Branch</h2>
       <form onSubmit={submit} className="row">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Branch name (e.g. Dhaka Branch)" />
+        <input value={name} onChange={(e) => onNameChange(e.target.value)} placeholder="Branch name..." />
         <input
           value={code}
-          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          onChange={(e) => onCodeChange(e.target.value)}
           maxLength={2}
           style={{ width: 135 }}
           placeholder="Code (e.g. DH)"
@@ -84,10 +106,10 @@ function ProgramForm({ reload }) {
     <section className="card">
       <h2>Create Program (with courses)</h2>
       <form onSubmit={submit}>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Web Development - Spring 2027 Batch" className="wide" />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Program name and Batch details..." className="wide" />
         {courses.map((c, i) => (
           <div className="row" key={i}>
-            <input value={c.name} onChange={(e) => upd(i, 'name', e.target.value)} placeholder="Course name" />
+            <input value={c.name} onChange={(e) => upd(i, 'name', e.target.value)} placeholder="Course name..." />
             <input type="number" min="1" step="1" value={c.fee} onChange={(e) => upd(i, 'fee', e.target.value)} placeholder="Fee (BDT)" />
             {courses.length > 1 && <button type="button" className="ghost" onClick={() => setCourses(courses.filter((_, j) => j !== i))}>Remove</button>}
           </div>
